@@ -42,9 +42,23 @@ selected_ma = st.sidebar.selectbox("Select MA Type", ma_types)
 def get_data_file(ma_type):
     repo_id = "TheFinanceEngineer/MA_Crossover_Data"
     file_name = f"ma_crossovers_{ma_type}.parquet"
+    
+    # Try to grab the HuggingFace token from Streamlit secrets
+    hf_token = None
+    try:
+        if "HuggingFace_API_KEY" in st.secrets:
+            hf_token = st.secrets["HuggingFace_API_KEY"]
+    except Exception:
+        pass
+        
     try:
         # Downloads to local HF cache and returns the local file path. Instant after first download.
-        local_path = hf_hub_download(repo_id=repo_id, filename=file_name, repo_type="dataset")
+        local_path = hf_hub_download(
+            repo_id=repo_id, 
+            filename=file_name, 
+            repo_type="dataset",
+            token=hf_token
+        )
         return local_path
     except Exception as e:
         st.error(f"Error downloading dataset: {e}")
